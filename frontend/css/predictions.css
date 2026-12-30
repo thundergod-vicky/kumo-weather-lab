@@ -1,0 +1,138 @@
+/* Predictions & Machine Learning Model Dashboard */
+
+.horizon-group {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--bg-elevated);
+}
+
+.horizon-btn {
+  border: none;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 7px 14px;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+
+.horizon-btn:last-child {
+  border-right: none;
+}
+
+.horizon-btn:hover:not(:disabled) {
+  background: var(--bg-subtle);
+  color: var(--text);
+}
+
+.horizon-btn.active {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.horizon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.meta-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.meta-box {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  background: var(--bg-elevated);
+}
+
+.meta-box .k {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.meta-box .v {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-top: 2px;
+}
+
+/* Feature Importance Bars */
+.feat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.feat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.feat-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.feat-name {
+  font-family: var(--font-mono);
+  color: var(--text);
+}
+
+.feat-val {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.feat-bar-bg {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.feat-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--color-ml) 100%);
+  border-radius: 999px;
+}
+
+/* Confusion Matrix Table */
+.cm-table td, .cm-table th {
+  text-align: center;
+  min-width: 58px;
+}
+
+.cm-diag {
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+/* Report Card List */
+.report-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.report-item + .report-item {
+  margin-top: 8px;
+}

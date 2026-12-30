@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+.pytest_cache/
+
+# Environment
+.env
+.env.local
+
+# Local runtime artifacts (keep directories via .gitkeep)
+uploads/*
+!uploads/.gitkeep
+models/*
+!models/.gitkeep
+generated_reports/*
+!generated_reports/.gitkeep
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

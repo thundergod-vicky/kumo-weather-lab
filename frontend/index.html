@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kumo — Local AI Weather Analytics &amp; Prediction</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/kumo-logo.svg" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/landing.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/predictions.css" />
+  <link rel="stylesheet" href="/css/chatbot.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <!-- Landing Page -->
+  <div class="landing-page" id="landingPage">
+    <!-- Sticky Glass Navbar (pops out into floating pill on scroll) -->
+    <div class="lp-nav-wrap" id="lpNavWrap">
+      <nav class="lp-nav" aria-label="Landing Navigation">
+        <a class="lp-brand" href="#lpTop">
+          <img src="/assets/kumo-logo.svg" alt="Kumo logo" />
+          <span>Kumo</span>
+        </a>
+        <div class="lp-links" id="lpNavLinks">
+          <a href="#lpFeatures">Features</a>
+          <a href="#lpHowItWorks">How It Works</a>
+          <a href="#lpML">ML Engine</a>
+          <a href="#lpTemplate">CSV Format</a>
+          <a href="#lpFaq">FAQ</a>
+        </div>
+        <div class="flex items-center gap-10">
+          <a class="btn btn-sm lp-nav-ghost" href="/api/dataset/template">Template CSV</a>
+          <button class="btn btn-primary btn-sm" type="button" id="landingNavGetStarted">Get Started &rarr;</button>
+        </div>
+      </nav>
+      <div class="lp-scroll-progress" id="lpScrollProgress" aria-hidden="true"></div>
+    </div>
+
+    <!-- Hero + Live Product Preview -->
+    <header class="lp-hero-bg" id="lpTop">
+      <div class="lp-container">
+        <div class="lp-hero-inner">
+          <div class="lp-pill">
+            <span class="lp-pill-dot"></span>
+            100% Local Python ML · Zero External APIs · v1.0
+          </div>
+          <h1>Historical weather data, turned into <span class="lp-hero-gradient">smart forecasts.</span></h1>
+          <p class="lp-hero-sub">
+            Upload any weather CSV and let <strong>Kumo</strong> clean your dataset, uncover seasonal trends,
+            train leakage-free Scikit-learn models, chat offline with your data, and export executive PDF reports.
+          </p>
+          <div class="lp-hero-ctas">
+            <button class="btn btn-primary lp-btn-lg" type="button" id="getStartedBtn" style="box-shadow:0 10px 26px rgba(37,99,235,0.28);">Get Started &rarr;</button>
+            <a class="btn lp-btn-lg" href="/api/dataset/template">Download CSV Template</a>
+          </div>
+          <div class="lp-hero-meta">
+            <span>✓ No API Keys</span>
+            <span>✓ No MongoDB Required</span>
+            <span>✓ Chronological 80/20 Validation</span>
+            <span>✓ Light &amp; Dark Themes</span>
+          </div>
+        </div>
+
+        <!-- Illustrative Product Mockup Frame -->
+        <div class="lp-mockup-wrap" aria-label="Illustrative dashboard preview">
+          <div class="lp-mockup-bar">
+            <div class="lp-dots"><span></span><span></span><span></span></div>
+            <div class="lp-mockup-url" id="lpMockUrl">Kumo Workspace · Overview</div>
+            <span class="badge badge-success">Interactive Preview</span>
+          </div>
+          <div class="lp-mockup-body">
+            <div class="lp-mock-side" id="lpMockTabs">
+              <button class="lp-mock-nav active" type="button" data-mock="overview">Overview</button>
+              <button class="lp-mock-nav" type="button" data-mock="temperature">Temperature</button>
+              <button class="lp-mock-nav" type="button" data-mock="rainfall">Rainfall</button>
+              <button class="lp-mock-nav" type="button" data-mock="predictions">Predictions</button>
+              <button class="lp-mock-nav" type="button" data-mock="models">ML Models</button>
+            </div>
+            <div class="lp-mock-main">
+              <div class="lp-mock-kpis" id="lpMockKpis">
+                <div class="lp-mock-kpi" style="border-top-color:var(--color-temp);"><div class="lbl">Avg Temp</div><div class="val">21.4°C</div></div>
+                <div class="lp-mock-kpi" style="border-top-color:var(--color-rain);"><div class="lbl">Total Rain</div><div class="val">842 mm</div></div>
+                <div class="lp-mock-kpi" style="border-top-color:var(--color-humidity);"><div class="lbl">Humidity</div><div class="val">64.2%</div></div>
+                <div class="lp-mock-kpi" style="border-top-color:var(--color-ml);"><div class="lbl">Best R²</div><div class="val">0.91</div></div>
+              </div>
+              <div class="lp-mock-chart-box">
+                <div class="lp-mock-chart-head">
+                  <span id="lpMockChartTitle">Historical vs 7-Day ML Forecast (Illustrative)</span>
+                  <span class="badge" id="lpMockBadge" style="color:var(--color-ml); background:var(--color-ml-soft); border-color:transparent;">Linear / RF / GB</span>
+                </div>
+                <svg id="lpMockSvg" viewBox="0 0 640 130" width="100%" height="130" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="mockArea" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#2563eb" stop-opacity="0.18"/>
+                      <stop offset="100%" stop-color="#2563eb" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <line x1="0" y1="30" x2="640" y2="30" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                  <line x1="0" y1="70" x2="640" y2="70" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                  <line x1="0" y1="110" x2="640" y2="110" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                  <path id="lpMockArea" d="M0 92 C40 80, 75 62, 115 68 C155 74, 190 42, 235 46 C280 50, 315 76, 360 58 C405 40, 440 34, 480 42 L480 125 L0 125 Z" fill="url(#mockArea)"/>
+                  <path id="lpMockLine" class="lp-draw-line" d="M0 92 C40 80, 75 62, 115 68 C155 74, 190 42, 235 46 C280 50, 315 76, 360 58 C405 40, 440 34, 480 42" stroke="#2563eb" stroke-width="2.6" stroke-linecap="round"/>
+                  <path id="lpMockBand" d="M480 42 L630 22 L630 78 L480 42 Z" fill="#7c3aed" opacity="0.12"/>
+                  <path id="lpMockDash" d="M480 42 C525 36, 565 44, 630 48" stroke="#7c3aed" stroke-width="2.6" stroke-dasharray="6 5" stroke-linecap="round"/>
+                  <circle id="lpMockDotA" cx="480" cy="42" r="4.5" fill="#2563eb"/>
+                  <circle id="lpMockDotB" cx="630" cy="48" r="4.5" fill="#7c3aed"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Proof Strip -->
+    <section class="lp-stats-strip">
+      <div class="lp-container lp-stats-grid">
+        <div><div class="lp-stat-num">5</div><div class="lp-stat-lbl">Scikit-learn Algorithms</div></div>
+        <div><div class="lp-stat-num">11</div><div class="lp-stat-lbl">Interactive Analytics Views</div></div>
+        <div><div class="lp-stat-num">13</div><div class="lp-stat-lbl">PDF Report Sections</div></div>
+        <div><div class="lp-stat-num">0</div><div class="lp-stat-lbl">External APIs Required</div></div>
+      </div>
+    </section>
+
+    <!-- Bento Feature Grid -->
+    <section class="lp-section" id="lpFeatures">
+      <div class="lp-container">
+        <div class="lp-section-head">
+          <span class="lp-eyebrow">Capabilities</span>
+          <h2>Everything you need to analyse historical weather</h2>
+          <p>Purpose-built for clean workflows — from messy raw CSV files to evaluated forecasts and shareable PDF reports.</p>
+        </div>
+
+        <div class="lp-bento">
+          <div class="lp-bento-card wide">
+            <div class="lp-icon-box" style="background:var(--color-temp-soft); color:var(--color-temp);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <h3>Intelligent CSV Ingestion &amp; Quality Audit</h3>
+            <p>Drop any weather CSV and Kumo automatically detects columns using synonym matching and range heuristics, normalizes units (°F → °C, in → mm, mph/m/s → km/h), removes duplicates, flags outliers, and lets you manually override any mapping.</p>
+            <div class="lp-bento-tags">
+              <span class="badge">Auto Column Mapping</span>
+              <span class="badge">Unit Normalization</span>
+              <span class="badge">IQR Outliers</span>
+              <span class="badge">20-Row Preview</span>
+            </div>
+          </div>
+
+          <div class="lp-bento-card">
+            <div class="lp-icon-box" style="background:var(--color-rain-soft); color:var(--color-rain);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <h3>Deep Seasonal Analytics</h3>
+            <p>Dedicated dashboards for temperature anomalies, rainfall frequency, humidity-temp correlation, wind direction radar, and year-over-year comparisons.</p>
+          </div>
+
+          <div class="lp-bento-card">
+            <div class="lp-icon-box" style="background:var(--color-ml-soft); color:var(--color-ml);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            </div>
+            <h3>Leakage-Free Forecasting</h3>
+            <p>Recursive 1, 7, 15, and 30-day estimates built strictly from causal lagged features with validation-residual uncertainty bands.</p>
+          </div>
+
+          <div class="lp-bento-card wide">
+            <div class="lp-icon-box" style="background:var(--color-wind-soft); color:var(--color-wind);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3>Offline AI Weather Assistant &amp; PDF Reports</h3>
+            <p>Ask natural-language questions powered by local TF-IDF intent routing, regex, fuzzy matching, and Pandas — including multi-turn follow-ups like <em>"How much?"</em> or <em>"Compare it with July"</em>. Then export a complete 13-section PDF report with embedded charts.</p>
+            <div class="lp-bento-tags">
+              <span class="badge">Zero LLM APIs</span>
+              <span class="badge">Follow-up Memory</span>
+              <span class="badge">13-Section PDF</span>
+              <span class="badge">CSV Exports</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="lp-section lp-section-alt" id="lpHowItWorks">
+      <div class="lp-container">
+        <div class="lp-section-head">
+          <span class="lp-eyebrow">Workflow</span>
+          <h2>From raw CSV to forecast in 3 steps</h2>
+          <p>All processing stays cleanly inside your local Python backend — no cloud uploads, no waiting lists.</p>
+        </div>
+
+        <div class="lp-steps">
+          <div class="lp-step-card">
+            <span class="lp-step-num">STEP 01</span>
+            <h3>Upload your CSV</h3>
+            <p>Drag and drop any historical weather file (or start with our downloadable template). Kumo validates dates, removes duplicates, and unlocks the full sidebar automatically.</p>
+          </div>
+          <div class="lp-step-card">
+            <span class="lp-step-num">STEP 02</span>
+            <h3>Explore &amp; Train Models</h3>
+            <p>Inspect seasonal patterns, extremes, and anomalies. With one click, train and compare 4 regression models plus a condition classifier on unseen chronological test data.</p>
+          </div>
+          <div class="lp-step-card">
+            <span class="lp-step-num">STEP 03</span>
+            <h3>Predict, Chat &amp; Export</h3>
+            <p>Generate 1–30 day weather estimates with uncertainty bands, query your local AI Weather Assistant, and download a formatted PDF report with charts.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ML Engine Spotlight -->
+    <section class="lp-section" id="lpML">
+      <div class="lp-container lp-ml-split">
+        <div>
+          <span class="lp-eyebrow">Machine Learning Engine</span>
+          <h2 style="font-size:clamp(26px,3.4vw,36px); font-weight:800; letter-spacing:-0.03em; margin-bottom:14px;">Built for honesty, not guesswork</h2>
+          <p style="font-size:15px; line-height:1.65; color:var(--text-secondary);">
+            Randomly shuffling time-series data leaks future observations into training. Kumo enforces a strict
+            <strong>chronological 80/20 split</strong> where every lag and rolling window only sees past days — and selects
+            the winning model purely by validation RMSE.
+          </p>
+          <div class="lp-split-bar" aria-label="Chronological 80/20 split">
+            <div class="lp-split-train">80% Past Training Data</div>
+            <div class="lp-split-test">20% Test</div>
+          </div>
+          <p class="text-muted mt-12" style="font-size:12px;">Evaluating strictly on unseen future dates prevents artificially inflated accuracy scores.</p>
+        </div>
+
+        <div class="lp-algo-list">
+          <div class="lp-algo-row"><strong>Random Forest Regressor</strong><span class="badge">Ensemble Trees</span></div>
+          <div class="lp-algo-row"><strong>Gradient Boosting Regressor</strong><span class="badge">Boosted Trees</span></div>
+          <div class="lp-algo-row"><strong>Linear Regression</strong><span class="badge">Scaled Baseline</span></div>
+          <div class="lp-algo-row"><strong>Decision Tree Regressor</strong><span class="badge">Non-Linear</span></div>
+          <div class="lp-algo-row"><strong>Random Forest Classifier</strong><span class="badge" style="color:var(--color-ml); background:var(--color-ml-soft); border-color:transparent;">Condition Labels</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CSV Template Section -->
+    <section class="lp-section lp-section-alt" id="lpTemplate">
+      <div class="lp-container">
+        <div class="lp-section-head">
+          <span class="lp-eyebrow">Data Format</span>
+          <h2>Organize your CSV with ease</h2>
+          <p>Only <strong>Date</strong> and one weather column are required. Download the ready-to-use template or bring your own — Kumo auto-maps synonyms.</p>
+        </div>
+        <div class="template-card" style="margin-top:0;">
+          <div class="template-card-head">
+            <div>
+              <div class="card-title">Acceptable Weather CSV Template</div>
+              <div class="card-subtitle">Supports single or multi-location files · °C/°F, mm/in, km/h/mph/m/s</div>
+            </div>
+            <a class="btn btn-primary btn-sm" href="/api/dataset/template">Download kumo_weather_template.csv</a>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Date</th><th>Location</th><th>Temperature</th><th>Max Temp</th><th>Min Temp</th><th>Humidity</th><th>Rainfall</th><th>Wind Speed</th><th>Wind Dir</th><th>Condition</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono">2025-01-01</td><td>Your City</td><td>18.5</td><td>23.0</td><td>14.2</td><td>62</td><td>0.0</td><td>11.4</td><td>NE</td><td>Sunny</td></tr>
+                <tr><td class="mono">2025-01-02</td><td>Your City</td><td>17.8</td><td>21.5</td><td>13.9</td><td>71</td><td>4.6</td><td>14.8</td><td>E</td><td>Rainy</td></tr>
+                <tr><td class="mono">2025-01-03</td><td>Your City</td><td>19.2</td><td>24.1</td><td>15.0</td><td>58</td><td>0.0</td><td>9.6</td><td>NW</td><td>Cloudy</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="lp-section" id="lpFaq">
+      <div class="lp-container">
+        <div class="lp-section-head">
+          <span class="lp-eyebrow">FAQ</span>
+          <h2>Common questions</h2>
+        </div>
+        <div class="lp-faq-list">
+          <details class="lp-faq-item" open>
+            <summary>Does Kumo use any external AI or weather APIs? <span>+</span></summary>
+            <p>No. Every calculation, ML model, prediction, chatbot response, and PDF report runs 100% locally in Python using Flask, Pandas, NumPy, Scikit-learn, Matplotlib, and ReportLab.</p>
+          </details>
+          <details class="lp-faq-item">
+            <summary>Are predictions equivalent to official live weather forecasts? <span>+</span></summary>
+            <p>No. Kumo produces historical-data-based machine learning estimates derived strictly from your uploaded CSV. They are ideal for historical analysis, trend exploration, and ML education — not official meteorological advisories.</p>
+          </details>
+          <details class="lp-faq-item">
+            <summary>How many rows do I need for ML forecasting? <span>+</span></summary>
+            <p>You need at least 30 distinct daily records for 1-day predictions, 45 for 7-day, 90 for 15-day, and 180+ for 30-day multi-step projections.</p>
+          </details>
+          <details class="lp-faq-item">
+            <summary>What happens when I upload a new dataset or click Reset App? <span>+</span></summary>
+            <p>Kumo immediately invalidates all models trained on the previous dataset so you never see stale predictions. Clicking <strong>Reset App</strong> clears the dataset, models, predictions, chat history, and PDF reports.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom CTA Banner -->
+    <section class="lp-section" style="padding-top:20px; padding-bottom:84px;">
+      <div class="lp-container">
+        <div class="lp-cta-banner">
+          <h2>Ready to explore your weather data?</h2>
+          <p>Launch the local Kumo workspace, upload a CSV, and train your first chronological model in under a minute.</p>
+          <button class="btn lp-btn-lg lp-cta-white" type="button" id="landingBottomGetStarted">Get Started &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Multi-Column Footer -->
+    <footer class="lp-footer">
+      <div class="lp-container">
+        <div class="lp-footer-grid">
+          <div>
+            <div class="lp-brand" style="margin-bottom:10px;">
+              <img src="/assets/kumo-logo.svg" alt="Kumo logo" />
+              <span>Kumo</span>
+            </div>
+            <p class="text-secondary" style="font-size:13px; max-width:300px; line-height:1.55;">
+              Privacy-first historical weather analytics and local machine learning forecasting powered by Python &amp; Scikit-learn.
+            </p>
+          </div>
+          <div>
+            <h4>Product</h4>
+            <ul>
+              <li><a href="#lpFeatures">Features</a></li>
+              <li><a href="#lpHowItWorks">How It Works</a></li>
+              <li><a href="#lpML">ML Engine</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Resources</h4>
+            <ul>
+              <li><a href="/api/dataset/template">Template CSV</a></li>
+              <li><a href="#lpTemplate">CSV Spec</a></li>
+              <li><a href="#lpFaq">FAQ</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Privacy</h4>
+            <ul>
+              <li><span class="text-secondary" style="font-size:13px;">100% Local Execution</span></li>
+              <li><span class="text-secondary" style="font-size:13px;">No External APIs</span></li>
+              <li><span class="text-secondary" style="font-size:13px;">MIT Licensed</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="lp-footer-bottom">
+          <span>© 2026 Kumo — Local Weather Lab · v1.0.0</span>
+          <span>Predictions are historical-data-based ML estimates, not official live forecasts.</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="app-shell" id="appShell" style="display:none;">
+    <!-- Persistent Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand" id="sidebarBrandHome" style="cursor:pointer;" title="Back to Landing Page">
+        <img src="/assets/kumo-logo.svg" alt="Kumo logo" style="width:30px;height:30px;border-radius:9px;flex-shrink:0;" />
+        <div class="brand-text">
+          <span class="brand-name">Kumo</span>
+          <span class="brand-sub">Local Weather Lab</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group-label">Workspace</div>
+        <button class="nav-item active" data-view="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="upload">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Upload Weather Dataset</span>
+        </button>
+
+        <div class="nav-group-label requires-dataset hidden-until-upload">Analysis</div>
+        <button class="nav-item requires-dataset hidden-until-upload" data-view="historical">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span>Historical Weather Analysis</span>
+        </button>
+        <button class="nav-item requires-dataset hidden-until-upload" data-view="temperature">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+          <span>Temperature Analysis</span>
+        </button>
+        <button class="nav-item requires-dataset hidden-until-upload" data-view="rainfall">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 16.2A4.5 4.5 0 0 0 17.5 8h-1.8A7 7 0 1 0 4 14.9"/><path d="M8 19v2m4-4v4m4-2v2"/></svg>
+          <span>Rainfall Analysis</span>
+        </button>
+        <button class="nav-item requires-dataset hidden-until-upload" data-view="humidity-wind">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+          <span>Humidity &amp; Wind Analysis</span>
+        </button>
+
+        <div class="nav-group-label requires-dataset hidden-until-upload">Intelligence</div>
+        <button class="nav-item requires-dataset hidden-until-upload" data-view="predictions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          <span>Weather Predictions</span>
+        </button>
+        <button class="nav-item requires-dataset hidden-until-upload" data-view="models">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          <span>Machine Learning Models</span>
+        </button>
+        <button class="nav-item requires-dataset hidden-until-upload" data-view="chatbot">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>AI Weather Assistant</span>
+        </button>
+
+        <div class="nav-group-label">System</div>
+        <button class="nav-item requires-dataset hidden-until-upload" data-view="reports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Reports &amp; Exports</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="theme-toggle-btn" id="themeToggleBtn" type="button" aria-label="Toggle color theme">
+          <span id="themeIcon">◐</span>
+          <span id="themeLabel">Dark Mode</span>
+        </button>
+        <span class="version-tag">v1.0.0</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Open menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h1 class="page-title" id="topbarTitle">Overview</h1>
+        </div>
+        <div class="topbar-right">
+          <select id="globalLocationSelect" style="display:none;" aria-label="Filter by location"></select>
+          <div class="status-pill" id="datasetStatusPill">
+            <span class="status-dot" id="datasetStatusDot"></span>
+            <span id="datasetStatusText">No dataset loaded</span>
+          </div>
+          <button class="btn btn-sm" id="resetAppBtn" type="button" title="Reset dataset, models, chat, and reports">Reset App</button>
+          <button class="btn btn-primary btn-sm" id="quickUploadBtn" type="button">Upload CSV</button>
+        </div>
+      </header>
+
+      <main class="content-container">
+        <!-- 1. Overview -->
+        <section class="view-section active" id="view-overview">
+          <div class="section-header">
+            <div>
+              <h2>Historical Weather Overview</h2>
+              <p>Dynamic KPIs, seasonal trends, and data-backed insights computed locally with Pandas &amp; NumPy.</p>
+            </div>
+          </div>
+          <div id="overviewContent"></div>
+        </section>
+
+        <!-- 2. Upload Weather Dataset -->
+        <section class="view-section" id="view-upload">
+          <div class="section-header">
+            <div>
+              <h2>Upload Weather Dataset</h2>
+              <p>Upload any historical weather CSV. Columns are mapped automatically with optional manual overrides.</p>
+            </div>
+            <div class="flex gap-10">
+              <button class="btn btn-danger btn-sm" id="deleteDatasetBtn" type="button" style="display:none;">Delete Active Dataset</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="dropzone" id="csvDropzone" role="button" tabindex="0">
+              <div class="dropzone-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <h3>Drop your historical weather CSV here</h3>
+              <p>or click to browse local files (max 25 MB · .csv only)</p>
+              <input type="file" id="csvFileInput" accept=".csv" hidden />
+            </div>
+            <div class="progress-bar-wrap" id="uploadProgressWrap">
+              <div class="progress-bar-fill" id="uploadProgressFill"></div>
+            </div>
+            <div id="uploadStatusMsg" class="mt-12 text-muted" style="font-size:12.5px;"></div>
+          </div>
+
+          <div id="datasetQualityContainer" class="mt-20"></div>
+          <div id="columnMappingContainer" class="mt-20"></div>
+          <div id="datasetPreviewContainer" class="mt-20"></div>
+        </section>
+
+        <!-- 3. Historical Weather Analysis -->
+        <section class="view-section" id="view-historical">
+          <div class="section-header">
+            <div>
+              <h2>Historical Weather &amp; Seasonal Analysis</h2>
+              <p>Seasonal breakdowns, year-over-year comparisons, and atmospheric measurements.</p>
+            </div>
+          </div>
+          <div id="historicalContent"></div>
+        </section>
+
+        <!-- 4. Temperature Analysis -->
+        <section class="view-section" id="view-temperature">
+          <div class="section-header">
+            <div>
+              <h2>Temperature Analysis</h2>
+              <p>Daily variations, monthly &amp; yearly distributions, anomalies, and extreme temperature records.</p>
+            </div>
+          </div>
+          <div id="temperatureContent"></div>
+        </section>
+
+        <!-- 5. Rainfall Analysis -->
+        <section class="view-section" id="view-rainfall">
+          <div class="section-header">
+            <div>
+              <h2>Rainfall Analysis</h2>
+              <p>Precipitation distribution, rainy vs. dry days, heavy rainfall events, and yearly totals.</p>
+            </div>
+          </div>
+          <div id="rainfallContent"></div>
+        </section>
+
+        <!-- 6. Humidity & Wind Analysis -->
+        <section class="view-section" id="view-humidity-wind">
+          <div class="section-header">
+            <div>
+              <h2>Humidity &amp; Wind Analysis</h2>
+              <p>Moisture relationships, wind speed distribution, directional frequencies, and atmospheric extras.</p>
+            </div>
+          </div>
+          <div id="humidityWindContent"></div>
+        </section>
+
+        <!-- 7. Weather Predictions -->
+        <section class="view-section" id="view-predictions">
+          <div class="section-header">
+            <div>
+              <h2>Weather Predictions</h2>
+              <p>Historical-data-based multi-step estimates generated exclusively by locally trained Scikit-learn models.</p>
+            </div>
+            <div class="flex items-center gap-10 flex-wrap">
+              <div class="horizon-group" id="horizonGroup">
+                <button class="horizon-btn" data-horizon="1" type="button">1 Day</button>
+                <button class="horizon-btn active" data-horizon="7" type="button">7 Days</button>
+                <button class="horizon-btn" data-horizon="15" type="button">15 Days</button>
+                <button class="horizon-btn" data-horizon="30" type="button">30 Days</button>
+              </div>
+              <button class="btn btn-primary" id="generatePredBtn" type="button">Generate Predictions</button>
+            </div>
+          </div>
+          <div id="predictionsContent"></div>
+        </section>
+
+        <!-- 8. Machine Learning Models -->
+        <section class="view-section" id="view-models">
+          <div class="section-header">
+            <div>
+              <h2>Machine Learning Models</h2>
+              <p>Chronological train/test evaluation across Random Forest, Gradient Boosting, Linear Regression, and Decision Tree.</p>
+            </div>
+            <button class="btn btn-primary" id="trainModelsBtn" type="button">Train Models</button>
+          </div>
+          <div id="modelsContent"></div>
+        </section>
+
+        <!-- 9. AI Weather Assistant -->
+        <section class="view-section" id="view-chatbot">
+          <div class="chat-layout">
+            <div class="chat-header">
+              <div>
+                <div class="card-title">AI Weather Assistant</div>
+                <div class="card-subtitle">100% local Python NLP + Pandas + Scikit-learn · No external APIs</div>
+              </div>
+              <button class="btn btn-sm" id="clearChatBtn" type="button">Clear Chat</button>
+            </div>
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="prompt-chips" id="promptChips">
+              <button class="prompt-chip" type="button">Which month received the highest rainfall?</button>
+              <button class="prompt-chip" type="button">What was the hottest day in the dataset?</button>
+              <button class="prompt-chip" type="button">Predict the temperature for the next 7 days</button>
+              <button class="prompt-chip" type="button">Explain the performance of the prediction model</button>
+              <button class="prompt-chip" type="button">Identify unusual weather patterns</button>
+            </div>
+            <form class="chat-composer" id="chatForm">
+              <input class="chat-input" id="chatInput" type="text" placeholder="Ask about your historical weather dataset or predictions..." autocomplete="off" />
+              <button class="btn btn-primary" id="chatSendBtn" type="submit">Send</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 10. Reports & Exports -->
+        <section class="view-section" id="view-reports">
+          <div class="section-header">
+            <div>
+              <h2>Reports &amp; Exports</h2>
+              <p>Generate complete 13-section PDF reports with embedded charts or export structured CSV summaries.</p>
+            </div>
+            <div class="flex gap-10 flex-wrap">
+              <button class="btn btn-primary" id="generatePdfBtn" type="button">Generate PDF Report</button>
+              <a class="btn" href="/api/reports/export/summary-csv" id="exportSummaryCsvBtn">Export Summary CSV</a>
+              <a class="btn" href="/api/reports/export/predictions-csv" id="exportPredCsvBtn">Export Predictions CSV</a>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Generated PDF Reports</div>
+                <div class="card-subtitle">Stored locally in generated_reports/</div>
+              </div>
+            </div>
+            <div id="reportsList"></div>
+          </div>
+        </section>
+
+        <!-- 11. Settings -->
+        <section class="view-section" id="view-settings">
+          <div class="section-header">
+            <div>
+              <h2>Settings</h2>
+              <p>Configure appearance, review offline privacy posture, and manage local workspace data.</p>
+            </div>
+          </div>
+          <div class="chart-grid">
+            <div class="card">
+              <div class="card-title mb-12">Appearance</div>
+              <p class="text-secondary mb-16" style="font-size:13px;">Switch between Light and Dark monochrome surfaces. Your preference is saved in localStorage.</p>
+              <button class="btn" id="settingsThemeBtn" type="button">Toggle Light / Dark Mode</button>
+            </div>
+            <div class="card">
+              <div class="card-title mb-12">Local Execution &amp; Privacy</div>
+              <p class="text-secondary" style="font-size:13px; line-height:1.55;">
+                All CSV parsing, statistical analytics, machine learning training, conversational NLP, and PDF report generation execute locally on your machine using Python, Flask, Pandas, NumPy, and Scikit-learn. Zero external AI or weather APIs are called.
+              </p>
+              <div class="mt-16 flex gap-10 flex-wrap">
+                <span class="badge badge-success">External APIs: Disabled</span>
+                <span class="badge badge-success">MongoDB: Not Required</span>
+                <span class="badge">Local Storage: uploads/ &amp; models/</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/js/theme.js"></script>
+  <script src="/js/landing.js"></script>
+  <script src="/js/app.js"></script>
+  <script src="/js/upload.js"></script>
+  <script src="/js/dashboard.js"></script>
+  <script src="/js/analytics.js"></script>
+  <script src="/js/models.js"></script>
+  <script src="/js/predictions.js"></script>
+  <script src="/js/chatbot.js"></script>
+</body>
+</html>
