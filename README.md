@@ -44,10 +44,15 @@ Most weather dashboards rely on paid weather APIs or external LLMs. **Kumo** kee
 git clone https://github.com/thundergod-vicky/kumo-weather-lab.git
 cd kumo-weather-lab
 
-# 2. Install dependencies (Python 3.10–3.12 recommended)
+# 2. Create & activate a virtual environment (Python 3.10–3.12 recommended)
+python3 -m venv .venv
+source .venv/bin/activate        # macOS / Linux
+# .venv\Scripts\activate         # Windows (PowerShell / CMD)
+
+# 3. Install dependencies
 pip install -r requirements.txt
 
-# 3. Run locally
+# 4. Run locally
 python app.py
 ```
 
